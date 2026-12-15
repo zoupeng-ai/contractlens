@@ -65,6 +65,19 @@ button, select, input, textarea { font-family: inherit; color: var(--text); }
 .btn-primary:hover { background: var(--accent); border-color: var(--accent); color: #0b1120; }
 .btn-sm { padding: 4px 9px; font-size: 0.78rem; }
 
+.suite-bar {
+  background: var(--surface-2); border-bottom: 1px solid var(--border);
+  padding: 7px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px;
+  font-size: 0.82rem;
+}
+.suite-step {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px;
+  border: 1px solid var(--border); color: var(--muted); font-weight: 600; text-decoration: none;
+}
+.suite-step:hover { border-color: var(--accent); color: var(--text); text-decoration: none; }
+.suite-step.active { background: var(--info-bg); border-color: var(--accent); color: var(--accent); }
+.suite-arrow { color: var(--muted); user-select: none; }
+
 .container { max-width: 1380px; margin: 0 auto; padding: 18px 20px 48px; }
 
 .disclaimer-banner {

@@ -1,0 +1,18 @@
+{
+  "brand": "ContractLens Offline Contract & ToS Auditor (Read-Only Action Bridge)",
+  "networks": [
+    {
+      "name": "contractlens",
+      "front_man": "contractlens_front"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "../js/site-actions.mjs",
+    "agentTools": [
+      "audit_clause_text",
+      "list_risk_rules",
+      "generate_redline_template"
+    ]
+  }
+}

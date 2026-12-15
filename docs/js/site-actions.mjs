@@ -72,6 +72,24 @@ const ACTION_MAP = Object.freeze({
   website_generate_redline_template: generate_redline_template,
 });
 
+export const BRIDGE_ACTIONS = Object.freeze({
+  audit_clause_text: {
+    readOnly: true,
+    callerOrigins: ['*'],
+    handler: audit_clause_text,
+  },
+  list_risk_rules: {
+    readOnly: true,
+    callerOrigins: ['*'],
+    handler: list_risk_rules,
+  },
+  generate_redline_template: {
+    readOnly: true,
+    callerOrigins: ['*'],
+    handler: generate_redline_template,
+  },
+});
+
 export function invokeSiteAction(actionName, params = {}) {
   if (
     typeof actionName !== 'string' ||

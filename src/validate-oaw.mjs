@@ -42,6 +42,7 @@ export function validateOpenAgenticWebBundle(docsDir = DOCS_DIR) {
   const nsdeploy = load('.well-known/nsdeploy.json');
   const nsdeployAgent = load('.well-known/nsdeploy-agent.json');
   const agentMcp = load('agent-mcp.json');
+  const bridgeManifest = load('bridge/agent-manifest.json');
 
   if (!existsSync(path.join(docsDir, 'bridge/action-bridge.html'))) {
     errors.push('Missing file: bridge/action-bridge.html');
@@ -51,6 +52,14 @@ export function validateOpenAgenticWebBundle(docsDir = DOCS_DIR) {
   }
   if (!existsSync(path.join(docsDir, 'js/site-actions.mjs'))) {
     errors.push('Missing file: js/site-actions.mjs');
+  }
+  if (bridgeManifest) {
+    if (bridgeManifest.networks?.[0]?.name !== 'contractlens') {
+      errors.push('bridge/agent-manifest.json networks[0].name must be contractlens.');
+    }
+    if (bridgeManifest.actions?.version !== 1 || !bridgeManifest.actions?.module) {
+      errors.push('bridge/agent-manifest.json must declare actions.version=1 and actions.module.');
+    }
   }
 
   if (rootManifest && wellKnownManifest) {
