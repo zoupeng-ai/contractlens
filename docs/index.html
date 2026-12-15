@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ContractLens — Offline Bilingual Contract &amp; ToS Red-Flag Auditor</title>
+    <meta
+      name="description"
+      content="100% browser-local bilingual (EN/ZH) freelancer contract, NDA, SOW & SaaS ToS red-flag auditor with line citations, redline templates, and Open Agentic Web MVP Profile 0.3 peer runtime."
+    />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <rect width="64" height="64" rx="16" fill="#0f172a" />
+          <rect x="12" y="10" width="28" height="36" rx="4" stroke="#38bdf8" stroke-width="3" fill="#1e293b" />
+          <line x1="18" y1="20" x2="34" y2="20" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round" />
+          <line x1="18" y1="27" x2="30" y2="27" stroke="#f97316" stroke-width="2.5" stroke-linecap="round" />
+          <circle cx="42" cy="40" r="11" fill="#0f172a" stroke="#f59e0b" stroke-width="3.5" />
+          <line x1="50" y1="48" x2="57" y2="55" stroke="#f59e0b" stroke-width="4" stroke-linecap="round" />
+        </svg>
+        <span>ContractLens</span>
+        <span class="badge badge-ok" data-i18n="offlineBadge">100% Browser-Local</span>
+        <span class="badge">Open Agentic Web MVP 0.3</span>
+      </div>
+      <div class="topbar-actions">
+        <button id="langToggle" class="btn" type="button">中文 / EN</button>
+        <button id="themeToggle" class="btn" type="button">Light / Dark</button>
+        <button id="exportMdBtn" class="btn" type="button" data-i18n="exportMd">Export MD</button>
+        <button id="exportJsonBtn" class="btn" type="button" data-i18n="exportJson">Export JSON</button>
+        <button id="exportHtmlBtn" class="btn btn-primary" type="button" data-i18n="exportHtml">Printable HTML / PDF</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="disclaimer-banner">
+        <span id="disclaimerText"></span>
+        <span class="badge badge-ok" data-i18n="zeroUploadBadge">Zero Server Upload · Runs Offline</span>
+      </div>
+
+      <div class="samples-bar">
+        <span class="label" data-i18n="samplesLabel">1-Click Sample Contracts:</span>
+        <button class="btn btn-sm sample-btn" data-sample="us_freelance_msa" type="button">US Freelance MSA Trap</button>
+        <button class="btn btn-sm sample-btn" data-sample="cn_outsourcing_trap" type="button">中文软件外包合同陷阱</button>
+        <button class="btn btn-sm sample-btn" data-sample="saas_enterprise_tos" type="button">SaaS Enterprise ToS</button>
+        <button class="btn btn-sm sample-btn" data-sample="clean_balanced" type="button">Balanced Clean Benchmark</button>
+        <label class="btn btn-sm" style="cursor:pointer;">
+          <span data-i18n="uploadFile">Load .txt / .md</span>
+          <input id="fileInput" type="file" accept=".txt,.md,.text" hidden />
+        </label>
+        <button id="clearBtn" class="btn btn-sm" type="button" data-i18n="clearBtn">Clear</button>
+      </div>
+
+      <div class="main-grid">
+        <section class="panel">
+          <div class="panel-header">
+            <h2 data-i18n="editorTitle">Contract / NDA / SOW / ToS Text</h2>
+            <span id="docStats" class="badge">0 lines</span>
+          </div>
+          <textarea
+            id="contractInput"
+            spellcheck="false"
+            placeholder="Paste your Freelance Agreement, NDA, SOW, or SaaS Terms of Service (English or Chinese) here..."
+          ></textarea>
+          <div class="panel-header" style="margin-top:12px;margin-bottom:6px;">
+            <h2 style="font-size:0.9rem;" data-i18n="highlighterTitle">Live Line-Cited Clause Highlighter</h2>
+            <span class="badge" data-i18n="clickLineHint">Red = High · Amber = Medium · Blue = Info</span>
+          </div>
+          <div id="highlighter" class="highlighter-box" aria-label="Highlighted contract lines"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h2 data-i18n="scorecardTitle">Red-Flag Risk Scorecard</h2>
+            <span id="rulesEvaluatedBadge" class="badge">18 Rules</span>
+          </div>
+
+          <div class="scorecard">
+            <div id="scoreRing" class="score-ring grade-low">
+              <span id="scoreNum" class="score-num">0</span>
+              <span id="scoreGrade" class="score-cap">LOW</span>
+            </div>
+            <div>
+              <div id="scoreHeadline" style="font-weight:700;font-size:0.98rem;"></div>
+              <div class="pills" id="severityFilters">
+                <button class="pill active" data-filter="all" type="button" id="filterAll">All (0)</button>
+                <button class="pill pill-high" data-filter="high" type="button" id="filterHigh">High (0)</button>
+                <button class="pill pill-medium" data-filter="medium" type="button" id="filterMedium">Medium (0)</button>
+                <button class="pill pill-info" data-filter="info" type="button" id="filterInfo">Info (0)</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="findingsList" class="findings-list"></div>
+
+          <div class="email-box">
+            <div class="panel-header" style="margin-bottom:4px;">
+              <h2 style="font-size:0.92rem;" data-i18n="emailTitle">Copy-Paste Negotiation Email Draft</h2>
+              <button id="copyEmailBtn" class="btn btn-sm" type="button" data-i18n="copyEmail">Copy Email</button>
+            </div>
+            <pre id="negotiationEmail"></pre>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel agent-section">
+        <div class="panel-header">
+          <h2 data-i18n="agentTitle">Open Agentic Web MVP 0.3 Assistant (Zero-Key Local + Optional BYOK)</h2>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <span class="badge badge-ok">front_man: contractlens_front</span>
+            <span class="badge">Read-Only Action Bridge</span>
+          </div>
+        </div>
+
+        <div class="agent-grid">
+          <div>
+            <div id="chatLog" class="chat-log"></div>
+            <div id="consentHost"></div>
+            <form id="chatForm" class="chat-form">
+              <input
+                id="chatInput"
+                type="text"
+                placeholder="Ask: 'Audit active contract', 'List rules', 'overbroad_ip_assignment', 'Draft email', or 'Check AgenticMesh peer'"
+              />
+              <button class="btn btn-primary" type="submit" data-i18n="sendBtn">Ask Agent</button>
+            </form>
+            <div class="samples-bar" style="margin-top:8px;margin-bottom:0;">
+              <button class="btn btn-sm quick-q" data-q="Audit the active contract text for red flags" type="button">Audit Active Contract</button>
+              <button class="btn btn-sm quick-q" data-q="Draft negotiation email for flagged risks" type="button">Draft Negotiation Email</button>
+              <button class="btn btn-sm quick-q" data-q="List all 18 deterministic risk rules" type="button">List 18 Rules</button>
+              <button class="btn btn-sm quick-q" data-q="Check open-source license and supply-chain readiness via AgenticMesh peer" type="button">Peer Handoff (Consent)</button>
+            </div>
+          </div>
+
+          <div class="byok-box">
+            <div style="font-weight:700;" data-i18n="byokTitle">Optional BYOK LLM Configurator (Host Pays $0)</div>
+            <label>
+              <span data-i18n="runtimeModeLabel">Runtime Mode</span>
+              <select id="runtimeMode">
+                <option value="deterministic">Deterministic Zero-Key Local Agent (100% Offline)</option>
+                <option value="openai">BYOK: OpenAI (gpt-4o-mini)</option>
+                <option value="anthropic">BYOK: Anthropic Claude (claude-3-5-haiku-latest)</option>
+                <option value="gemini">BYOK: Google Gemini (gemini-2.0-flash)</option>
+                <option value="openrouter">BYOK: OpenRouter (openai/gpt-4o-mini)</option>
+                <option value="ollama">BYOK: Local Ollama (127.0.0.1:11434)</option>
+              </select>
+            </label>
+            <label>
+              <span data-i18n="byokModelLabel">Model Override (optional)</span>
+              <input id="byokModel" type="text" placeholder="Leave blank for provider default" />
+            </label>
+            <label>
+              <span data-i18n="byokKeyLabel">API Key (kept only in browser sessionStorage / memory)</span>
+              <div style="display:flex;gap:6px;">
+                <input id="byokKey" type="password" autocomplete="off" placeholder="sk-... / AIza... (not needed for Deterministic or Ollama)" style="flex:1;" />
+                <button id="clearKeyBtn" class="btn btn-sm" type="button">Clear Key</button>
+              </div>
+            </label>
+            <label class="checkbox-row">
+              <input id="byokPrivacyAck" type="checkbox" />
+              <span data-i18n="byokPrivacyText">
+                I understand external BYOK calls send my prompt and audit summary directly from my browser to my chosen LLM provider. Keys are never sent to ContractLens or stored in localStorage.
+              </span>
+            </label>
+            <div class="oaw-links">
+              <a href="./agent-manifest.json" target="_blank" rel="noopener">agent-manifest.json</a>
+              <a href="./.well-known/agent-manifest.json" target="_blank" rel="noopener">.well-known/agent-manifest.json</a>
+              <a href="./contractlens.network.json" target="_blank" rel="noopener">contractlens.network.json</a>
+              <a href="./links.json" target="_blank" rel="noopener">links.json</a>
+              <a href="https://zoupeng-ai.github.io/agentic-mesh/" target="_blank" rel="noopener">Peer: AgenticMesh</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <span>ContractLens v1.0.0 · MIT License · Part of the Freelancer Suite (ContractLens → WorkProof → InvoiceCraft)</span>
+        <span>
+          <a href="https://github.com/zoupeng-ai/contractlens" target="_blank" rel="noopener">GitHub</a> ·
+          <a href="./.well-known/agent-card.json" target="_blank" rel="noopener">Agent Card</a>
+        </span>
+      </footer>
+    </main>
+
+    <script type="module" src="./js/app.mjs"></script>
+  </body>
+</html>

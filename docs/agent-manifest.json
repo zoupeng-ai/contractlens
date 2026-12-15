@@ -1,0 +1,89 @@
+{
+  "brand": "ContractLens Offline Contract & ToS Auditor",
+  "networks": [
+    {
+      "name": "contractlens",
+      "front_man": "contractlens_front",
+      "hocon": "./contractlens.network.json",
+      "description": "Audits freelance agreements, NDAs, SOWs, and SaaS Terms of Service (English & Chinese) locally in the visitor's browser, generating line-cited red-flag scorecards, negotiation redlines, and optional peer supply-chain/license checks.",
+      "tags": [
+        "agentified-website",
+        "open-agentic-web",
+        "contract-audit",
+        "freelancer",
+        "privacy-first",
+        "bilingual"
+      ],
+      "sample_queries": [
+        "Audit the active contract text for high-risk liability, IP, payment, and AI-training traps.",
+        "List all 18 deterministic bilingual risk rules supported by ContractLens.",
+        "Generate a polite negotiation email and replacement redline for overbroad IP assignment.",
+        "Check open-source license and supply-chain readiness via the AgenticMesh peer (consent required)."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://zoupeng-ai.github.io"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Contacts only declared peer agent sites in allowed_peers after explicit visitor consent on a consent card. Private contract text and BYOK API keys are never transmitted to peers; sly_data is deny-by-default."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "contractlens",
+    "front_man": "contractlens_front",
+    "available": false,
+    "reason": "This is a static offline-first browser bundle; all deterministic clause auditing and optional BYOK inference run directly in the visitor's browser."
+  },
+  "theme": {
+    "primary": "#0ea5e9"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "contractlens",
+        "front_man": "contractlens_front",
+        "aliases": [
+          "contractlens",
+          "contractlens_front"
+        ],
+        "url": "contractlens"
+      }
+    ],
+    "imports": [
+      {
+        "alias": "agentic_mesh_release",
+        "url": "https://zoupeng-ai.github.io/agentic-mesh/release_coordinator"
+      }
+    ],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./js/site-actions.mjs",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "audit_clause_text",
+      "list_risk_rules",
+      "generate_redline_template"
+    ]
+  }
+}

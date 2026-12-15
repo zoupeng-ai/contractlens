@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "contractlens",
+  "front_man": "contractlens_front",
+  "available": false,
+  "reason": "This is a static offline-first browser bundle; all deterministic clause auditing and optional BYOK inference run directly in the visitor's browser."
+}

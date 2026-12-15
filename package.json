@@ -1,0 +1,36 @@
+{
+  "name": "contractlens",
+  "version": "1.0.0",
+  "description": "Offline-first bilingual (EN/ZH) freelancer contract & SaaS ToS red-flag auditor with redline counter-clauses, CLI, and Open Agentic Web MVP Profile 0.3 peer runtime.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://zoupeng-ai.github.io/contractlens/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zoupeng-ai/contractlens.git"
+  },
+  "bin": {
+    "contractlens": "./src/cli.mjs"
+  },
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "validate:oaw": "node src/validate-oaw.mjs",
+    "cli": "node src/cli.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "contract-audit",
+    "freelancer",
+    "tos",
+    "redline",
+    "offline-first",
+    "open-agentic-web",
+    "neuro-san",
+    "byok"
+  ]
+}

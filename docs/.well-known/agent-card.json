@@ -1,0 +1,35 @@
+{
+  "name": "ContractLens Offline Contract & ToS Auditor",
+  "description": "Open Agentic Web MVP 0.3 compliant bilingual (EN/ZH) freelancer contract and SaaS ToS red-flag auditor with deterministic local runtime, read-only Action Bridge, and optional BYOK LLM configurator.",
+  "url": "https://zoupeng-ai.github.io/contractlens/",
+  "version": "1.0.0",
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "stateTransitionHistory": true
+  },
+  "defaultInputModes": [
+    "text"
+  ],
+  "defaultOutputModes": [
+    "text",
+    "application/json"
+  ],
+  "skills": [
+    {
+      "id": "audit_clause_text",
+      "name": "Bilingual Contract Red-Flag Audit",
+      "description": "Deterministically audits English and Chinese freelance agreements, NDAs, SOWs, and SaaS ToS against 18 high-impact clause traps with exact line-number citations."
+    },
+    {
+      "id": "generate_redline_template",
+      "name": "Redline & Negotiation Email Generator",
+      "description": "Produces balanced counter-clause redlines and polite EN/ZH negotiation messages for flagged contract risks."
+    },
+    {
+      "id": "peer_release_handoff",
+      "name": "Consent-Gated Peer Coordination",
+      "description": "Links to AgenticMesh Release Coordinator (https://zoupeng-ai.github.io/agentic-mesh/) with an explicit visitor consent card and deny-by-default sly_data boundary."
+    }
+  ]
+}

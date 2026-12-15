@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "networks": {
+    "contractlens": {
+      "agentic_mesh_release": "https://zoupeng-ai.github.io/agentic-mesh/release_coordinator"
+    }
+  }
+}

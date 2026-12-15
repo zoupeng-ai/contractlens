@@ -1,0 +1,23 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "contractlens",
+      "front_man": "contractlens_front",
+      "aliases": [
+        "contractlens",
+        "contractlens_front"
+      ],
+      "url": "contractlens"
+    }
+  ],
+  "imports": [
+    {
+      "alias": "agentic_mesh_release",
+      "url": "https://zoupeng-ai.github.io/agentic-mesh/release_coordinator"
+    }
+  ],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
