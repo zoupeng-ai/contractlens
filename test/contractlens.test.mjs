@@ -460,3 +460,93 @@ test('23. buildPeerConsentPreview clamps preview to 140 chars and strips newline
   assert.equal(p.preview.includes('\n'), false);
   assert.deepEqual(p.slyDataShared, []);
 });
+
+import {
+  AGENTICMESH_PEER,
+  createPeerConsentGate,
+  invokeAgenticMeshBridge,
+  resolvePeerConsentGate,
+  validateBridgeResponseEnvelope,
+} from '../docs/js/federation-bridge.mjs';
+
+test('24. Cross-origin federation consent gate enforces explicit approval and prevents double transitions', async () => {
+  const gate = createPeerConsentGate({
+    destinationOrigin: AGENTICMESH_PEER.siteUrl,
+    peerName: AGENTICMESH_PEER.name,
+    action: 'validate_manifest_spec',
+    payloadPreview: 'Validate ContractLens manifest & network',
+  });
+  assert.equal(gate.status, 'pending');
+  assert.deepEqual(gate.slyDataShared, []);
+
+  await assert.rejects(
+    () => invokeAgenticMeshBridge({ consentGate: gate, action: 'validate_manifest_spec', params: {} }),
+    /EXPLICIT_VISITOR_CONSENT_REQUIRED/
+  );
+
+  const declined = resolvePeerConsentGate(gate, 'decline');
+  assert.equal(declined.status, 'declined');
+  assert.throws(() => resolvePeerConsentGate(declined, 'approve'), /CONSENT_GATE_NOT_PENDING/);
+});
+
+test('25. Cross-origin bridge response envelope validator rejects untrusted origins, malformed payloads, and mismatched requestIds', () => {
+  assert.equal(
+    validateBridgeResponseEnvelope(
+      { type: 'nsdeploy-action-result', requestId: 'cl-1', ok: true },
+      'https://zoupeng-ai.github.io',
+      'https://spoofed.example',
+      'cl-1'
+    ).reason,
+    'UNTRUSTED_RESPONSE_ORIGIN'
+  );
+  assert.equal(
+    validateBridgeResponseEnvelope(
+      { type: 'wrong-type', requestId: 'cl-1', ok: true },
+      'https://zoupeng-ai.github.io',
+      'https://zoupeng-ai.github.io',
+      'cl-1'
+    ).reason,
+    'MALFORMED_RESULT_ENVELOPE'
+  );
+  assert.equal(
+    validateBridgeResponseEnvelope(
+      { type: 'nsdeploy-action-result', requestId: 'cl-other', ok: true },
+      'https://zoupeng-ai.github.io',
+      'https://zoupeng-ai.github.io',
+      'cl-1'
+    ).reason,
+    'REQUEST_ID_MISMATCH'
+  );
+  assert.equal(
+    validateBridgeResponseEnvelope(
+      { type: 'nsdeploy-action-result', requestId: 'cl-1', ok: true, result: { score: 100 } },
+      'https://zoupeng-ai.github.io',
+      'https://zoupeng-ai.github.io',
+      'cl-1'
+    ).valid,
+    true
+  );
+});
+
+test('26. Approved invokeAgenticMeshBridge handles offline/Node fallback cleanly and preserves zero sly_data', async () => {
+  const gate = resolvePeerConsentGate(
+    createPeerConsentGate({
+      destinationOrigin: AGENTICMESH_PEER.siteUrl,
+      peerName: AGENTICMESH_PEER.name,
+      action: 'validate_manifest_spec',
+      payloadPreview: 'Validate ContractLens manifest',
+    }),
+    'approve'
+  );
+  const manifest = JSON.parse(readFileSync(path.join(REPO_ROOT, 'docs/agent-manifest.json'), 'utf8'));
+  const network = JSON.parse(readFileSync(path.join(REPO_ROOT, 'docs/contractlens.network.json'), 'utf8'));
+  const res = await invokeAgenticMeshBridge({
+    consentGate: gate,
+    action: 'validate_manifest_spec',
+    params: { manifest, network },
+  });
+  assert.equal(res.transport, 'offline-fallback');
+  assert.equal(res.result.valid, true);
+  assert.equal(res.result.frontMan, 'contractlens_front');
+  assert.equal(res.result.score, 100);
+});

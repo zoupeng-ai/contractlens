@@ -4,13 +4,14 @@
 **ContractLens** — Offline-First Bilingual Contract & ToS Red-Flag Auditor (Open Agentic Web MVP Profile 0.3 Peer Site)
 
 ## Live Links
+- **Official Open Agentic Web Directory Listing (MERGED):** https://github.com/cognizant-ai-labs/agentic-web/pull/238 (merged into `docs/agentic_websites.md` alongside federated peer **AgenticMesh** PR https://github.com/cognizant-ai-labs/agentic-web/pull/237)
 - **Live Agentic Website (GitHub Pages):** https://zoupeng-ai.github.io/contractlens/
 - **Open Agentic Web Manifest (Root):** https://zoupeng-ai.github.io/contractlens/agent-manifest.json
 - **Open Agentic Web Manifest (`.well-known`):** https://zoupeng-ai.github.io/contractlens/.well-known/agent-manifest.json
 - **Neuro SAN Network Definition:** https://zoupeng-ai.github.io/contractlens/contractlens.network.json
 - **Peer Links (`links.json`):** https://zoupeng-ai.github.io/contractlens/links.json
 - **Read-Only Action Bridge:** https://zoupeng-ai.github.io/contractlens/bridge/action-bridge.html
-- **Linked Peer Site:** https://zoupeng-ai.github.io/agentic-mesh/
+- **Federated Cross-Origin Peer (AgenticMesh — Live Bidirectional ActionBridge):** https://zoupeng-ai.github.io/agentic-mesh/
 - **Source Repository (MIT):** https://github.com/zoupeng-ai/contractlens
 
 ---
@@ -39,8 +40,9 @@ We built **ContractLens** to demonstrate what the **Open Agentic Web (MVP Profil
 
 ## How We Built It & Verification
 - Pure zero-dependency ES Modules (`docs/js/analyzer.mjs`, `samples.mjs`, `site-actions.mjs`, `action-bridge.mjs`, `agent-runtime.mjs`, `app.mjs`) and zero external CDNs in `docs/index.html`.
-- Validated `docs/contractlens.network.json` directly against upstream `cognizant-ai-labs/agentic-web` (`skills/agentify-website/runtime/generated/validation.gen.mjs`) — **0 errors**.
-- Automated `node --test` suite (**23 tests**, 100% passing) verifying EN & ZH clause detection, 0 false positives on the clean balanced benchmark contract, exact 1-based line citations, redline & report exports, CLI exit codes & JSON output, read-only Action Bridge origin/action fail-closed guards, BYOK privacy gate, consent-card peer boundary, and Open Agentic Web MVP Profile 0.3 bundle conformance.
+- **Live Bidirectional Cross-Origin ActionBridge Federation (`ContractLens` ↔ `AgenticMesh`):** Officially merged in `cognizant-ai-labs/agentic-web` (PR `#238` + PR `#237`). Click **"Cross-Origin Peer Spec Check via AgenticMesh"** inside ContractLens to approve a Visitor Consent Card and invoke AgenticMesh's live read-only `validate_manifest_spec` Action Bridge over `postMessage` (zero contract text or `sly_data` sent); in the reverse direction, AgenticMesh invokes ContractLens's read-only `audit_clause_text` Action Bridge behind its own consent card.
+- Validated `docs/contractlens.network.json` directly against upstream `cognizant-ai-labs/agentic-web` (`validation.gen.mjs` + `check_partner.mjs`) — **0 errors**.
+- Automated `node --test` suite (**26 tests**, 100% passing) verifying EN & ZH clause detection, 0 false positives on the clean balanced benchmark contract, exact 1-based line citations, redline & report exports, CLI exit codes & JSON output, read-only Action Bridge origin/action fail-closed guards, bidirectional federation consent-gate & envelope validation, BYOK privacy gate, and Open Agentic Web MVP Profile 0.3 bundle conformance.
 
 ---
 

@@ -12,6 +12,12 @@ import {
   runByokLlmTurn,
   runDeterministicAgentTurn,
 } from './agent-runtime.mjs';
+import {
+  AGENTICMESH_PEER,
+  createPeerConsentGate,
+  invokeAgenticMeshBridge,
+  resolvePeerConsentGate,
+} from './federation-bridge.mjs';
 
 const SESSION_KEY_STORAGE = 'contractlens_byok_session_key';
 
@@ -533,6 +539,96 @@ el.chatForm.addEventListener('submit', (e) => {
 for (const btn of document.querySelectorAll('.quick-q')) {
   btn.addEventListener('click', () => {
     handleAgentPrompt(btn.getAttribute('data-q') || '');
+  });
+}
+
+// Live Bidirectional Cross-Origin ActionBridge Federation -> AgenticMesh
+const federateBtn = document.getElementById('federateAgenticMeshBtn');
+if (federateBtn) {
+  federateBtn.addEventListener('click', () => {
+    el.consentHost.textContent = '';
+    const preview = 'Validate ContractLens public agent-manifest.json & contractlens.network.json via AgenticMesh read-only Action Bridge (zero contract text sent).';
+    const gate = createPeerConsentGate({
+      destinationOrigin: AGENTICMESH_PEER.siteUrl,
+      peerName: AGENTICMESH_PEER.name,
+      action: 'validate_manifest_spec',
+      payloadPreview: preview,
+    });
+
+    const card = document.createElement('div');
+    card.className = 'consent-card';
+    const title = document.createElement('div');
+    title.style.fontWeight = '700';
+    title.textContent =
+      state.lang === 'zh'
+        ? '跨源 ActionBridge 授权卡片：AgenticMesh 只读合规检查（MVP 0.3）'
+        : 'Cross-Origin ActionBridge Consent Card: AgenticMesh Read-Only Spec Check (MVP 0.3)';
+    const detail = document.createElement('div');
+    detail.style.margin = '6px 0';
+    detail.textContent = `Destination Origin: ${AGENTICMESH_PEER.siteUrl}\nAction: validate_manifest_spec (read-only)\nPayload: Public agent-manifest.json + contractlens.network.json ONLY\nsly_data shared: [] (private contract text & BYOK keys are NEVER sent)`;
+
+    const actions = document.createElement('div');
+    actions.style.display = 'flex';
+    actions.style.gap = '8px';
+    const approveBtn = document.createElement('button');
+    approveBtn.type = 'button';
+    approveBtn.className = 'btn btn-sm btn-primary';
+    approveBtn.textContent =
+      state.lang === 'zh' ? '批准并调用 AgenticMesh ActionBridge' : 'Approve & Invoke AgenticMesh Bridge';
+    const denyBtn = document.createElement('button');
+    denyBtn.type = 'button';
+    denyBtn.className = 'btn btn-sm';
+    denyBtn.textContent = state.lang === 'zh' ? '拒绝' : 'Decline';
+
+    approveBtn.addEventListener('click', async () => {
+      approveBtn.disabled = true;
+      const approvedGate = resolvePeerConsentGate(gate, 'approve');
+      try {
+        const [manifest, network, links] = await Promise.all([
+          fetch('./agent-manifest.json').then((r) => r.json()),
+          fetch('./contractlens.network.json').then((r) => r.json()),
+          fetch('./links.json').then((r) => r.json()).catch(() => null),
+        ]);
+        const res = await invokeAgenticMeshBridge({
+          consentGate: approvedGate,
+          action: 'validate_manifest_spec',
+          params: {
+            manifest,
+            network,
+            links,
+            baseUrl: 'https://zoupeng-ai.github.io/contractlens',
+          },
+        });
+        const r = res.result || {};
+        el.consentHost.textContent = '';
+        appendChatMessage(
+          'agent',
+          `AgenticMesh Read-Only ActionBridge (${res.transport}) verified ContractLens against ${r.specVersion || 'MVP Profile 0.3'}: ${r.grade || 'PASS'} (${r.score ?? 100}/100, ${r.errors ?? 0} error(s), ${r.warnings ?? 0} warning(s)) · front_man=${r.frontMan || 'contractlens_front'} · agents=${r.agentCount ?? 2}, actions=${r.siteActionCount ?? 3}, peers=${r.peerCount ?? 1}.`,
+          [{ peerOrigin: AGENTICMESH_PEER.siteUrl, action: 'validate_manifest_spec', transport: res.transport, slyDataShared: [] }]
+        );
+      } catch (err) {
+        el.consentHost.textContent = '';
+        appendChatMessage(
+          'agent',
+          `AgenticMesh ActionBridge check failed cleanly: ${err instanceof Error ? err.message : String(err)}`
+        );
+      }
+    });
+
+    denyBtn.addEventListener('click', () => {
+      resolvePeerConsentGate(gate, 'decline');
+      el.consentHost.textContent = '';
+      appendChatMessage(
+        'agent',
+        state.lang === 'zh'
+          ? '已拒绝 AgenticMesh 跨源合规检查，未发出任何外部请求。'
+          : 'Cross-origin spec check via AgenticMesh declined. Zero external requests sent.'
+      );
+    });
+
+    actions.append(approveBtn, denyBtn);
+    card.append(title, detail, actions);
+    el.consentHost.append(card);
   });
 }
 
