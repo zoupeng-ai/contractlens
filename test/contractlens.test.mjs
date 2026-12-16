@@ -550,3 +550,35 @@ test('26. Approved invokeAgenticMeshBridge handles offline/Node fallback cleanly
   assert.equal(res.result.frontMan, 'contractlens_front');
   assert.equal(res.result.score, 100);
 });
+
+import { registerActions as registerContractLensBridgeActions } from '../docs/bridge/bridge-actions.js';
+
+test('27. bridge/bridge-actions.js registers public read-only actions with callerOrigins ["*"] and executes deterministically', () => {
+  const registered = [];
+  registerContractLensBridgeActions({ register: (def) => registered.push(def) });
+  assert.deepEqual(
+    registered.map((d) => d.name),
+    ['list_risk_rules', 'generate_redline_template', 'audit_clause_text']
+  );
+  for (const def of registered) {
+    assert.equal(def.effect, 'read');
+    assert.equal(def.availability, 'bridge');
+    assert.deepEqual(def.callerOrigins, ['*']);
+  }
+  const rulesRes = registered[0].execute({ lang: 'en' });
+  assert.ok(rulesRes.count >= 18);
+  const redlineRes = registered[1].execute({ ruleId: 'overbroad_ip_assignment', lang: 'en' });
+  assert.ok(redlineRes.redline.includes('Background IP'));
+  const auditRes = registered[2].execute({
+    text: 'Client shall pay invoices within Net 90 days.',
+    lang: 'en',
+  });
+  assert.ok(auditRes.findings.some((f) => f.id === 'net60_net90_payment_delay'));
+});
+
+test('28. contractlens.network.json declares explicit honest limits in grounding_rules', () => {
+  const net = JSON.parse(readFileSync(path.join(REPO_ROOT, 'docs/contractlens.network.json'), 'utf8'));
+  const rules = net.commondefs?.replacement_strings?.grounding_rules ?? '';
+  assert.match(rules, /\bcannot\b/i);
+  assert.match(rules, /\bdoes not\b/i);
+});
