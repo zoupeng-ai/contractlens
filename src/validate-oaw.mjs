@@ -47,6 +47,12 @@ export function validateOpenAgenticWebBundle(docsDir = DOCS_DIR) {
   if (!existsSync(path.join(docsDir, 'bridge/action-bridge.html'))) {
     errors.push('Missing file: bridge/action-bridge.html');
   }
+  if (!existsSync(path.join(docsDir, 'runtime/action-bridge.js'))) {
+    errors.push('Missing file: runtime/action-bridge.js');
+  }
+  if (!existsSync(path.join(docsDir, 'runtime/action-transport.js'))) {
+    errors.push('Missing file: runtime/action-transport.js');
+  }
   if (!existsSync(path.join(docsDir, 'js/action-bridge.mjs'))) {
     errors.push('Missing file: js/action-bridge.mjs');
   }

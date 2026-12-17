@@ -72,16 +72,35 @@ export async function invokeAgenticMeshBridge({
 
   if (typeof document !== 'undefined' && typeof window !== 'undefined' && window.location?.protocol !== 'file:') {
     try {
+      const bridgeArgs =
+        action === 'validate_manifest_spec'
+          ? {
+              ...(params?.manifest ? { manifestJson: JSON.stringify(params.manifest) } : {}),
+              ...(params?.network ? { networkJson: JSON.stringify(params.network) } : {}),
+              ...(params?.links ? { linksJson: JSON.stringify(params.links) } : {}),
+              ...(params?.manifestJson ? { manifestJson: params.manifestJson } : {}),
+              ...(params?.networkJson ? { networkJson: params.networkJson } : {}),
+              ...(params?.linksJson ? { linksJson: params.linksJson } : {}),
+              ...(params?.baseUrl ? { baseUrl: params.baseUrl } : {}),
+            }
+          : params;
       return await new Promise((resolve, reject) => {
         const iframe = document.createElement('iframe');
+        iframe.hidden = true;
         iframe.style.display = 'none';
         iframe.setAttribute('aria-hidden', 'true');
+        iframe.sandbox = 'allow-scripts allow-same-origin';
         iframe.src = bridgeUrl;
 
         let settled = false;
+        let port = null;
         const cleanup = () => {
           window.removeEventListener('message', onMessage);
           clearTimeout(timer);
+          if (port) {
+            try { port.close(); } catch {}
+            port = null;
+          }
           iframe.remove();
         };
 
@@ -94,29 +113,35 @@ export async function invokeAgenticMeshBridge({
 
         const onMessage = (event) => {
           if (settled) return;
-          if (event.origin !== targetOrigin) return;
+          if (event.origin !== targetOrigin || event.source !== iframe.contentWindow) return;
           const d = event.data;
-          if (d?.type === 'nsdeploy-action-pong') {
-            iframe.contentWindow?.postMessage(
-              { type: 'nsdeploy-action-call', requestId, action, params },
-              targetOrigin
+          if (d?.protocol === 'nsdeploy-actions-v1' && d?.type === 'ready' && !port) {
+            const channel = new MessageChannel();
+            port = channel.port1;
+            port.onmessage = ({ data: reply }) => {
+              if (settled || reply?.id !== 1) return;
+              settled = true;
+              cleanup();
+              if (!reply.ok) reject(new Error(reply.error || 'PEER_ACTION_FAILED'));
+              else resolve({ transport: 'live-action-bridge', origin: targetOrigin, bridgeUrl, requestId, result: reply.value });
+            };
+            iframe.contentWindow.postMessage(
+              { protocol: 'nsdeploy-actions-v1', type: 'connect' },
+              targetOrigin,
+              [channel.port2]
             );
-            return;
-          }
-          if (d?.type === 'nsdeploy-action-result' && d.requestId === requestId) {
-            const check = validateBridgeResponseEnvelope(d, targetOrigin, event.origin, requestId);
-            settled = true;
-            cleanup();
-            if (!check.valid) reject(new Error(check.reason));
-            else if (!d.ok) reject(new Error(d.error || 'PEER_ACTION_FAILED'));
-            else resolve({ transport: 'live-action-bridge', origin: targetOrigin, bridgeUrl, requestId, result: d.result });
+            port.postMessage({
+              id: 1,
+              type: 'execute',
+              name: action,
+              args: bridgeArgs,
+              requestId,
+              slyData: {},
+            });
           }
         };
 
         window.addEventListener('message', onMessage);
-        iframe.addEventListener('load', () => {
-          iframe.contentWindow?.postMessage({ type: 'nsdeploy-action-ping' }, targetOrigin);
-        });
         iframe.addEventListener('error', () => {
           if (settled) return;
           settled = true;
